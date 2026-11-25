@@ -122,11 +122,63 @@ tuple<vector<const unsigned char*>, vector<size_t>> getImgBatch(int batchSize, v
     return returnValues;
 }
 
+/* Reflects kernel if neighboring pixels fall outside the image; doesn't repeat the edge pixel. Mimics OpenCV2.
+ * @param index The index of the pixel.
+ * @param size The size of the image dimension (width or height).
+ * @return The index of the reflected pixel.
+*/
+int reflectPixel(int index, int size) {
+    if (size <= 1){ 
+        return 0;
+    }
+    while (index < 0 || index >= size) { // outside of image
+        if (index < 0) { // reflect to opposite side
+            index = -index;
+        }
+        if (index >= size) {
+            index = 2 * size - index - 2;
+        }
+    }
+
+    return index;
+}
+
 /* TODO
  *
 */
-void GaussianBlur(vector<unsigned char> images, unsigned char* output, float* weights) {
-    // TODO
+void GaussianBlur(uint8_t* images, uint8_t* output, float* weights, const int BLUR_RADIUS, const int WIDTH, const int HEIGHT, const int CHANNELS) {
+    const int STRIDE = WIDTH * CHANNELS;
+    // create a temporary array for storing results of horizontal pass (same size as images/output)
+    vector<uint8_t> temp(WIDTH * HEIGHT * CHANNELS);
+    uint8_t* tempPtr = temp.data();
+    
+    // Horizontal pass
+    for (int y = 0; y < HEIGHT; y++) {
+        // get correct row in the image and temp output arrays
+        uint8_t* rowStart = images + (y * STRIDE);
+        uint8_t* tempStart = tempPtr + (y * STRIDE);
+        // iterate through each row
+        for (int x = 0; x < WIDTH; x++) {
+            float r = 0, g = 0, b = 0; // initialize RGB totals
+            for (int k = -BLUR_RADIUS; k <= BLUR_RADIUS; k++) { // look at neighboring pixels
+                int pixelNumber = reflectPixel(x + k, WIDTH);
+                uint8_t* pixel = rowStart + (pixelNumber * CHANNELS);
+                float weight = weights[k + BLUR_RADIUS];
+                // apply weight to the pixel's RGB values
+                r += pixel[0] * weight;
+                g += pixel[0] * weight;
+                b += pixel[0] * weight;
+            }
+
+            uint8_t* outPixel = tempStart + (x * CHANNELS);
+            outPixel[0] = static_cast<uint8_t>(round(r));
+            outPixel[1] = static_cast<uint8_t>(round(g));
+            outPixel[2] = static_cast<uint8_t>(round(b));
+        }
+
+        // Vertical Pass
+        for (int y = )
+    }
 }
 
 
@@ -147,7 +199,8 @@ int main(int argc, char *argv[])
     // all images have 1024x1024, RGB
     const int WIDTH = 1024;
     const int HEIGHT = 1024;
-    const int CHANNELS = 3;
+    const int CHANNELS = 4; // RGB + X, where X is a dummy padding byte to achieve multiple of 4 for coalesce
+    const int STRIDE = WIDTH * CHANNELS;
     const size_t UNCOMPRESSED_BYTES = WIDTH * HEIGHT * CHANNELS; // ~3 mb per image
 
     // Get input image filepaths
@@ -175,8 +228,9 @@ int main(int argc, char *argv[])
 
     // prepare for decompressing images
     tjhandle tj = tjInitDecompress();
-    vector<unsigned char> decompBuffer(UNCOMPRESSED_BYTES);
-    vector<unsigned char> blurredImages(numImages * UNCOMPRESSED_BYTES);
+    vector<uint8_t> decompBuffer(UNCOMPRESSED_BYTES);
+    uint8_t* decompPtr = decompBuffer.data();
+    vector<uint8_t> blurredImages(numImages * UNCOMPRESSED_BYTES);
 
 
     struct timespec start, end;
@@ -186,11 +240,11 @@ int main(int argc, char *argv[])
     // program
     for (int i = 0; i < numImages; i++) {
         // get location in output image buffer
-        unsigned char* output = blurredImages.data() + (i * UNCOMPRESSED_BYTES);
+        uint8_t* output = blurredImages.data() + (i * UNCOMPRESSED_BYTES);
         // decompress the jpg image
-        tjDecompress2(tj, fileStarts[i], fileSizes[i], decompBuffer.data(), WIDTH, WIDTH * CHANNELS, HEIGHT, TJPF_RGB, TJFLAG_FASTDCT);
+        tjDecompress2(tj, fileStarts[i], fileSizes[i], decompPtr, WIDTH, STRIDE, HEIGHT, TJPF_RGBX, TJFLAG_FASTDCT);
         // perform Gaussian blur on the image (store in output)
-        GaussianBlur(decompBuffer, output, w);
+        GaussianBlur(decompPtr, output, w, BLUR_RADIUS, WIDTH, HEIGHT, CHANNELS);
     }
 
     // Stop timer
