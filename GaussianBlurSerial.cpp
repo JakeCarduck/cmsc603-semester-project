@@ -175,10 +175,34 @@ void GaussianBlur(uint8_t* images, uint8_t* output, float* weights, const int BL
             outPixel[1] = static_cast<uint8_t>(round(g));
             outPixel[2] = static_cast<uint8_t>(round(b));
         }
-
-        // Vertical Pass
-        for (int y = )
     }
+
+    // Vertical Pass
+    for (int y = 0; y < HEIGHT; y++) {
+        // get correct row in the image and temp output arrays
+        uint8_t* rowStart = images + (y * STRIDE);
+        uint8_t* outputStart = output + (y * STRIDE);
+        // iterate through each row
+        for (int x = 0; x < WIDTH; x++) {
+            float r = 0, g = 0, b = 0; // initialize RGB totals
+            for (int k = -BLUR_RADIUS; k <= BLUR_RADIUS; k++) { // look at neighboring pixels
+                int pixelNumber = reflectPixel(y + k, HEIGHT);
+                uint8_t* pixel = rowStart + (pixelNumber * STRIDE);
+                float weight = weights[k + BLUR_RADIUS];
+                // apply weight to the pixel's RGB values
+                r += pixel[0] * weight;
+                g += pixel[0] * weight;
+                b += pixel[0] * weight;
+            }
+
+            uint8_t* outPixel = outputStart + (x * CHANNELS);
+            outPixel[0] = static_cast<uint8_t>(round(r));
+            outPixel[1] = static_cast<uint8_t>(round(g));
+            outPixel[2] = static_cast<uint8_t>(round(b));
+        }
+    }
+
+    return;
 }
 
 
@@ -227,7 +251,7 @@ int main(int argc, char *argv[])
     }
 
     // prepare for decompressing images
-    tjhandle tj = tjInitDecompress();
+    tjhandle tjd = tjInitDecompress();
     vector<uint8_t> decompBuffer(UNCOMPRESSED_BYTES);
     uint8_t* decompPtr = decompBuffer.data();
     vector<uint8_t> blurredImages(numImages * UNCOMPRESSED_BYTES);
@@ -242,7 +266,7 @@ int main(int argc, char *argv[])
         // get location in output image buffer
         uint8_t* output = blurredImages.data() + (i * UNCOMPRESSED_BYTES);
         // decompress the jpg image
-        tjDecompress2(tj, fileStarts[i], fileSizes[i], decompPtr, WIDTH, STRIDE, HEIGHT, TJPF_RGBX, TJFLAG_FASTDCT);
+        tjDecompress2(tjd, fileStarts[i], fileSizes[i], decompPtr, WIDTH, STRIDE, HEIGHT, TJPF_RGBX, TJFLAG_FASTDCT);
         // perform Gaussian blur on the image (store in output)
         GaussianBlur(decompPtr, output, w, BLUR_RADIUS, WIDTH, HEIGHT, CHANNELS);
     }
@@ -252,10 +276,23 @@ int main(int argc, char *argv[])
 
     
     // compress the blurred images into jpegs and save them to OutputImages folder
-    // TODO
+    tjhandle tjc = tjInitDecompress();
+    unsigned char *destBuf = NULL; // NULL lets TurboJPEG allocate the output buffer
+    unsigned long destSize = 0;
+    int quality = 80; // 1 = worst, 100 = best
+
+    for (int i = 0; i < numImages; i++) {
+        // get location in output image buffer
+        //uint8_t* output = blurredImages.data() + (i * UNCOMPRESSED_BYTES);
+        // compress the jpg image
+        tjCompress2(tjc, decompPtr, WIDTH, STRIDE, HEIGHT, TJPF_RGBX, &destBuf, &destSize, TJSAMP_420, TJFLAG_FASTDCT);
+    }
+
+
 
     // clean up
-    tjDestroy(tj);
+    tjDestroy(tjd);
+    tjDestroy(tjc);
 
 
     // Compute the confusion matrix
