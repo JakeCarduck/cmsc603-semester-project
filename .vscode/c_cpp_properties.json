@@ -7,6 +7,7 @@
             ],
             "defines": [],
             "cStandard": "gnu17",
+            "compilerPath": "/usr/bin/gcc",
             "cppStandard": "gnu++17",
             "intelliSenseMode": "linux-gcc-x64"
         }

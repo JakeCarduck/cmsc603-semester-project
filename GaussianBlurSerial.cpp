@@ -80,10 +80,14 @@ vector<unsigned char> readFileBytes(const string& filepath) {
  * @param filepaths A vector containing all of the filepaths in the original folder.
  * @return A tuple containing the pointers to the start and raw byte sizes of all of the images.
 */
-tuple<vector<const unsigned char*>, vector<size_t>> getImgAll(vector<string> filepaths) {
+tuple<vector<const unsigned char*>, vector<size_t>> 
+getImgAll(vector<string> filepaths, vector<vector<unsigned char>>& fileBuffers) {
+    
     int numImgs = filepaths.size();
     // initialize vectors
-    vector<vector<unsigned char>> fileBuffers(numImgs); // vector containing vectors containing raw bytes of images
+
+    //This has a nicer lifetime if it's declared in main and passed as a reference parameter.
+    //vector<vector<unsigned char>> fileBuffers(numImgs); // vector containing vectors containing raw bytes of images
     vector<const unsigned char*> fileStarts(numImgs); // vector containing pointers to the start of images in fileBuffers
     vector<size_t> fileSizes(numImgs); // vector containing the raw bytes of each image in fileBuffers
 
@@ -106,7 +110,8 @@ tuple<vector<const unsigned char*>, vector<size_t>> getImgAll(vector<string> fil
  * @param startImg The image the batch starts from (0 means the first image).
  * @return A tuple containing the pointers to the start and raw byte sizes of the batch of images.
 */
-tuple<vector<const unsigned char*>, vector<size_t>> getImgBatch(int batchSize, vector<const unsigned char*> fileStarts, vector<size_t> fileSizes, int startImg = 0) {
+tuple<vector<const unsigned char*>, vector<size_t>> 
+getImgBatch(int batchSize, vector<const unsigned char*>& fileStarts, vector<size_t>& fileSizes, int startImg = 0) {
     // initialize vectors
     vector<const unsigned char*> batchFileStarts(batchSize); // vector containing pointers to the start of images in the batch
     vector<size_t> batchFileSizes(batchSize); // vector containing the raw bytes of each image in the batch
@@ -166,8 +171,8 @@ void GaussianBlur(uint8_t* images, uint8_t* output, float* weights, const int BL
                 float weight = weights[k + BLUR_RADIUS];
                 // apply weight to the pixel's RGB values
                 r += pixel[0] * weight;
-                g += pixel[0] * weight;
-                b += pixel[0] * weight;
+                g += pixel[1] * weight;
+                b += pixel[2] * weight;
             }
 
             uint8_t* outPixel = tempStart + (x * CHANNELS);
@@ -179,20 +184,29 @@ void GaussianBlur(uint8_t* images, uint8_t* output, float* weights, const int BL
 
     // Vertical Pass
     for (int y = 0; y < HEIGHT; y++) {
+
         // get correct row in the image and temp output arrays
         uint8_t* rowStart = images + (y * STRIDE);
         uint8_t* outputStart = output + (y * STRIDE);
+
         // iterate through each row
         for (int x = 0; x < WIDTH; x++) {
+
             float r = 0, g = 0, b = 0; // initialize RGB totals
+
             for (int k = -BLUR_RADIUS; k <= BLUR_RADIUS; k++) { // look at neighboring pixels
-                int pixelNumber = reflectPixel(y + k, HEIGHT);
-                uint8_t* pixel = rowStart + (pixelNumber * STRIDE);
+
+                int neighborY = reflectPixel(y + k, HEIGHT);
+
+                uint8_t* pixel = tempPtr + (neighborY * STRIDE) + (x * CHANNELS);
+
                 float weight = weights[k + BLUR_RADIUS];
+
                 // apply weight to the pixel's RGB values
                 r += pixel[0] * weight;
-                g += pixel[0] * weight;
-                b += pixel[0] * weight;
+                g += pixel[1] * weight;
+                b += pixel[2] * weight;
+
             }
 
             uint8_t* outPixel = outputStart + (x * CHANNELS);
@@ -235,7 +249,11 @@ int main(int argc, char *argv[])
     int batchSize = getBatchSize(numImages);
 
     // get all images' info
-    auto[fileStarts, fileSizes] = getImgAll(filepaths);
+    // declare fileBuffer vector in main to retain ownership
+    vector<vector<unsigned char>> fileBuffers(numImages);
+
+    auto [fileStarts, fileSizes] = getImgAll(filepaths,fileBuffers);
+
 
     // Calculate Gaussian weights
     const int BLUR_STRENGTH = 2;
@@ -243,11 +261,17 @@ int main(int argc, char *argv[])
     const int NUM_WEIGHTS = BLUR_RADIUS * 2 + 1; // 6 * 2 + 1 = 13
     // weights
     float w[NUM_WEIGHTS]; // weight = e^-(x^2 / 2sigma^2)
+    float sum = 0.0f;
     for (int i = 0; i < NUM_WEIGHTS; i++) {
+        float x = i - BLUR_RADIUS;
+
+        w[i] = expf(-(x * x) / (2.0f * BLUR_STRENGTH * BLUR_STRENGTH));
+
+        sum += w[i];
+    }
         // negative of BLUR_RADIUS used so array flows from left/bottom weight to right/top weight
-        int a = -pow(-BLUR_RADIUS + i, 2);
-        int b = 2 * pow(BLUR_STRENGTH, 2);
-        w[i] = exp(a / b);
+    for (int i = 0; i < NUM_WEIGHTS; i++) {
+        w[i] /= sum;
     }
 
     // prepare for decompressing images
@@ -274,33 +298,78 @@ int main(int argc, char *argv[])
     // Stop timer
     clock_gettime(CLOCK_MONOTONIC_RAW, &end);
 
+    // Create output directory if it doesn't exist
+    filesystem::create_directories(OUTPUT_IMG_FLDR);
+
     
     // compress the blurred images into jpegs and save them to OutputImages folder
-    tjhandle tjc = tjInitDecompress();
-    unsigned char *destBuf = NULL; // NULL lets TurboJPEG allocate the output buffer
+    tjhandle tjc = tjInitCompress();
+    unsigned char* destBuf = nullptr; // NULL lets TurboJPEG allocate the output buffer
     unsigned long destSize = 0;
     int quality = 80; // 1 = worst, 100 = best
 
-    for (int i = 0; i < numImages; i++) {
-        // get location in output image buffer
-        //uint8_t* output = blurredImages.data() + (i * UNCOMPRESSED_BYTES);
-        // compress the jpg image
-        tjCompress2(tjc, decompPtr, WIDTH, STRIDE, HEIGHT, TJPF_RGBX, &destBuf, &destSize, TJSAMP_420, TJFLAG_FASTDCT);
+    if (!tjc){
+        fprintf(stderr, "Failed to initalize JPEG compressor\n");
+        return 1;
     }
 
+    for (int i = 0; i < numImages; i++){
+
+        uint8_t* output = blurredImages.data() + (i * UNCOMPRESSED_BYTES);
+        // compress the blured image
+        tjCompress2(tjc, output, WIDTH, STRIDE, HEIGHT, TJPF_RGBX, &destBuf, &destSize, TJSAMP_420, quality, TJFLAG_FASTDCT);
+    }
+
+    for (int i = 0; i < numImages; i++) {
+        // get location in output image buffer
+        uint8_t* output = blurredImages.data() + (i * UNCOMPRESSED_BYTES);
+        // compress the jpg image
+        if (tjCompress2(tjc, output, WIDTH, STRIDE, HEIGHT, TJPF_RGBX, &destBuf, &destSize, TJSAMP_420, quality, TJFLAG_FASTDCT) != 0 )
+        {fprintf(stderr, "compression failed for image %d\n", i);
+        tjFree(destBuf);
+        tjDestroy(tjc);
+        tjDestroy(tjd);
+        return 1;
+        }
+        //create output filepath
+        filesystem::path outputPath = filesystem::path(OUTPUT_IMG_FLDR) / filesystem::path(filepaths[i]).filename();
+        
+        // write jpeg bytes to disk
+        ofstream outputFile(outputPath, ios::binary);
+
+        outputFile.write(reinterpret_cast<const char*> (destBuf),destSize);
+
+        if (!outputFile) {
+            fprintf(stderr, "failed to write image %d\n", i);
+            tjFree(destBuf);
+            tjDestroy(tjc);
+            tjDestroy(tjd);
+            return 1;
+
+        }
 
 
+    }
     // clean up
-    tjDestroy(tjd);
-    tjDestroy(tjc);
+    tjFree(destBuf);
+    //tjDestroy(tjc);
 
+    double time_ms =
+        (end.tv_sec - start.tv_sec) * 1000.0 +
+        (end.tv_nsec - start.tv_nsec) / 1000000.0;
 
-    // Compute the confusion matrix
-    //int* confusionMatrix = computeConfusionMatrix(predictions, test);
-    // Calculate the accuracy
-    //float accuracy = computeAccuracy(confusionMatrix, test);
+    printf(
+        "Processed %d images in %.3f ms (serial)\n",
+        numImages,
+        time_ms
+    );
 
-    uint64_t time_difference = (1000000000L * (end.tv_sec - start.tv_sec) + end.tv_nsec - start.tv_nsec) / 1e6;
+    if (numImages > 0) {
+        printf(
+            "Throughput: %.2f images/sec\n",
+            numImages * 1000.0 / time_ms
+        );
+    }
 
     //printf("The %i-NN classifier for %lu test instances and %lu train instances required %llu ms CPU time for OpenMP. Accuracy was %.2f\%\n", k, test->num_instances(), train->num_instances(), (long long unsigned int) time_difference, accuracy);
-}
+    }
