@@ -14,7 +14,18 @@
 
 using namespace std;
 
+//cuda error handler helper
+void checkCuda(cudaError_t error) {
+    if (error != cudaSuccess) {
+        fprintf(
+            stderr,
+            "CUDA error: %s\n",
+            cudaGetErrorString(error)
+        );
 
+        exit(EXIT_FAILURE);
+    }
+}
 
 /* Gets the filepaths for all of the images/files in a folder.
  * @param folderPath The path to the folder containing the files.
@@ -152,9 +163,99 @@ int reflectPixel(int index, int size) {
     return index;
 }
 
-/* TODO
- *
-*/
+__global__ void GaussianBlurHorizontal(
+    const uint8_t* images,
+    uint8_t* temp,
+    const float* weights,
+    const int BLUR_RADIUS,
+    const int WIDTH,
+    const int HEIGHT,
+    const int CHANNELS
+) {
+    int x = blockIdx.x * blockDim.x + threadIdx.x;
+    int y = blockIdx.y * blockDim.y + threadIdx.y;
+
+    // Ensure thread corresponds to a valid pixel
+    if (x >= WIDTH || y >= HEIGHT)
+        return;
+
+    const int STRIDE = WIDTH * CHANNELS;
+
+    const uint8_t* rowStart = images + (y * STRIDE);
+
+    float r = 0, g = 0, b = 0;
+
+    for (int k = -BLUR_RADIUS; k <= BLUR_RADIUS; k++) {
+
+        int pixelNumber = reflectPixel(x + k, WIDTH);
+
+        const uint8_t* pixel =
+            rowStart + (pixelNumber * CHANNELS);
+
+        float weight = weights[k + BLUR_RADIUS];
+
+        r += pixel[0] * weight;
+        g += pixel[1] * weight;
+        b += pixel[2] * weight;
+    }
+
+    uint8_t* outPixel =
+        temp + (y * STRIDE) + (x * CHANNELS);
+
+    outPixel[0] = static_cast<uint8_t>(roundf(r));
+    outPixel[1] = static_cast<uint8_t>(roundf(g));
+    outPixel[2] = static_cast<uint8_t>(roundf(b));
+
+    if (CHANNELS == 4)
+        outPixel[3] = 0;
+}
+
+__global__ void GaussianBlurVertical(
+    const uint8_t* temp,
+    uint8_t* output,
+    const float* weights,
+    const int BLUR_RADIUS,
+    const int WIDTH,
+    const int HEIGHT,
+    const int CHANNELS
+) {
+    int x = blockIdx.x * blockDim.x + threadIdx.x;
+    int y = blockIdx.y * blockDim.y + threadIdx.y;
+
+    if (x >= WIDTH || y >= HEIGHT)
+        return;
+
+    const int STRIDE = WIDTH * CHANNELS;
+
+    float r = 0, g = 0, b = 0;
+
+    for (int k = -BLUR_RADIUS; k <= BLUR_RADIUS; k++) {
+
+        int neighborY = reflectPixel(y + k, HEIGHT);
+
+        const uint8_t* pixel =
+            temp + (neighborY * STRIDE)
+                 + (x * CHANNELS);
+
+        float weight = weights[k + BLUR_RADIUS];
+
+        r += pixel[0] * weight;
+        g += pixel[1] * weight;
+        b += pixel[2] * weight;
+    }
+
+    uint8_t* outPixel =
+        output + (y * STRIDE) + (x * CHANNELS);
+
+    outPixel[0] = static_cast<uint8_t>(roundf(r));
+    outPixel[1] = static_cast<uint8_t>(roundf(g));
+    outPixel[2] = static_cast<uint8_t>(roundf(b));
+
+    if (CHANNELS == 4)
+        outPixel[3] = 0;
+}
+
+/* we don't need it
 void GaussianBlur(uint8_t* images, uint8_t* output, float* weights, const int BLUR_RADIUS, const int WIDTH, const int HEIGHT, const int CHANNELS) {
     const int STRIDE = WIDTH * CHANNELS;
     // create a temporary array for storing results of horizontal pass (same size as images/output)
@@ -222,7 +323,60 @@ void GaussianBlur(uint8_t* images, uint8_t* output, float* weights, const int BL
 
     return;
 }
+*/
 
+//Updated for cuda implementation
+void GaussianBlur(uint8_t* images, uint8_t* output, float* weights, const int BLUR_RADIUS, const int WIDTH, const int HEIGHT, const int CHANNELS, const int BLOCKDIM){
+    //declare important constants
+    const size_t IMAGE_BYTES = static_cast<size_t>(WIDTH) * HEIGHT * CHANNELS;
+
+    const size_t WEIGHT_BYTES = (2 * BLUR_RADIUS + 1) * sizeof(float);
+
+    // device pointers
+    uint8_t* d_images;
+    uint8_t* d_temp;
+    uint8_t* d_output;
+    float* d_weights;
+
+    //allocate GPU memory
+    checkCuda(cudaMalloc(&d_images, IMAGE_BYTES));
+    checkCuda(cudaMalloc(&d_temp, IMAGE_BYTES));
+    checkCuda(cudaMalloc(&d_output, IMAGE_BYTES));
+    checkCuda(cudaMalloc(&d_weights, WEIGHT_BYTES));
+    
+    //transfer input image to the GPU. This will be done with batches later.
+    checkCuda(cudaMemcpy(d_images,images,IMAGE_BYTES,cudaMemcpyHostToDevice));
+
+
+    //transer the weights too
+    checkCuda(cudaMemcpy(d_weights,weights,WEIGHT_BYTES,cudaMemcpyHostToDevice));
+
+    //block and grid dims
+    dim3 block (BLOCKDIM,BLOCKDIM);
+
+    dim3 grid((WIDTH + block.x - 1) / block.x,  (HEIGHT + block.y - 1) / block.y);
+
+    //horizontal convo
+    GaussianBlurHorizontal<<<grid, block>>>(d_images, d_temp, d_weights, BLUR_RADIUS, WIDTH, HEIGHT, CHANNELS);
+
+    //erm did that work?
+    checkCuda(cudaGetLastError());
+
+    //Vertical Convo
+    GaussianBlurVertical<<<grid, block>>>(d_temp, d_output, d_weights, BLUR_RADIUS, WIDTH, HEIGHT, CHANNELS);
+
+    //Double check that too
+    checkCuda(cudaGetLastError());
+
+    //transfer memory back to CPU
+    checkCuda(cudaMemcpy(output, d_output, IMAGE_BYTES, cudaMemcpyDeviceToHost));
+
+    // Release GPU memory
+    checkCuda(cudaFree(d_images));
+    checkCuda(cudaFree(d_temp));
+    checkCuda(cudaFree(d_output));
+    checkCuda(cudaFree(d_weights));
+}
 
 
 int main(int argc, char *argv[])
@@ -299,7 +453,7 @@ int main(int argc, char *argv[])
         // decompress the jpg image
         tjDecompress2(tjd, fileStarts[i], fileSizes[i], decompPtr, WIDTH, STRIDE, HEIGHT, TJPF_RGBX, TJFLAG_FASTDCT);
         // perform Gaussian blur on the image (store in output)
-        GaussianBlur(decompPtr, output, w, BLUR_RADIUS, WIDTH, HEIGHT, CHANNELS);
+        GaussianBlur(decompPtr, output, w, BLUR_RADIUS, WIDTH, HEIGHT, CHANNELS,blockDim);
     }
 
     // Stop timer
