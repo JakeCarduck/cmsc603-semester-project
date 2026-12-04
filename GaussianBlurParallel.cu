@@ -227,9 +227,9 @@ void GaussianBlur(uint8_t* images, uint8_t* output, float* weights, const int BL
 
 int main(int argc, char *argv[])
 {
-    if(argc != 4)
+    if(argc != 5)
     {    
-        printf("Usage: ./GaussianBlurSerial InputImages/dataset OutputImages/dataset TestOutputImages/dataset");
+        printf("Usage: ./GaussianBlurParallel InputImages/dataset OutputImages/dataset SerialOutputImages/dataset blockDim");
         exit(0);
     }
 
@@ -237,6 +237,9 @@ int main(int argc, char *argv[])
     const string INPUT_IMG_FLDR = argv[1];
     const string OUTPUT_IMG_FLDR = argv[2];
     const string TESTING_IMG_FLDR = argv[3];
+
+    // Get blockDim
+    const int blockDim = stoi(argv[4]);
 
     // all images have 1024x1024, RGB
     const int WIDTH = 1024;
