@@ -223,16 +223,15 @@ void GaussianBlur(uint8_t* images, uint8_t* output, float* weights, const int BL
 
 int main(int argc, char *argv[])
 {
-    if(argc != 4)
+    if(argc != 3)
     {    
-        printf("Usage: ./GaussianBlurSerial InputImages/dataset OutputImages/dataset TestOutputImages/dataset");
+        printf("Usage: ./GaussianBlurSerial InputImages/dataset SerialOutputImages/dataset");
         exit(0);
     }
 
     // Get image folder paths
     const string INPUT_IMG_FLDR = argv[1];
-    const string OUTPUT_IMG_FLDR = argv[2];
-    const string TESTING_IMG_FLDR = argv[3];
+    const string OUTPUT_IMG_FLDR = argv[2]; // these will be the SerialOutputImages comparison for the CUDA implementation
 
     // all images have 1024x1024, RGB
     const int WIDTH = 1024;
