@@ -59,3 +59,7 @@ dkms.conf
 GaussianBlurParallel
 GaussianBlurPVB
 GaussianBlurSerial
+# Added: Output images
+OutputImages/SmallDataset/*
+OutputImages/MediumDataset/*
+OutputImages/LargeDataset/*
