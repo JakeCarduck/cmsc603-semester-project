@@ -169,10 +169,10 @@ constexpr int BLUR_RADIUS = BLUR_STRENGTH * 3; // 2 * 3 = 6
 constexpr int NUM_WEIGHTS = BLUR_RADIUS * 2 + 1; // 6 * 2 + 1 = 13
 
 // const expressions for tile dimensions
-constexpr int H_BLOCK_X = 256;
+//constexpr int H_BLOCK_X = 256;
 
-constexpr int V_BLOCK_X = 32;
-constexpr int V_BLOCK_Y = 8;
+//constexpr int V_BLOCK_X = 32;
+//constexpr int V_BLOCK_Y = 8;
 
 
 __constant__ float d_weights[NUM_WEIGHTS];
@@ -421,20 +421,6 @@ void GaussianBlur(uint8_t* images, uint8_t* output, uint8_t* d_images, uint8_t* 
 
     //const size_t WEIGHT_BYTES = (2 * BLUR_RADIUS + 1) * sizeof(float);
 
-    /* device pointers
-    uint8_t* d_images;
-    uint8_t* d_temp;
-    uint8_t* d_output;
-    float* d_weights;
-    */
-
-
-    /*allocate GPU memory
-    checkCuda(cudaMalloc(&d_images, IMAGE_BYTES));
-    checkCuda(cudaMalloc(&d_temp, IMAGE_BYTES));
-    checkCuda(cudaMalloc(&d_output, IMAGE_BYTES));
-    checkCuda(cudaMalloc(&d_weights, WEIGHT_BYTES));
-    */
     
     //transfer input image to the GPU. This will be done with batches later.
     checkCuda(cudaMemcpyAsync(d_images, images, BATCH_BYTES,cudaMemcpyHostToDevice, stream));
@@ -483,18 +469,18 @@ void GaussianBlur(uint8_t* images, uint8_t* output, uint8_t* d_images, uint8_t* 
 
 int main(int argc, char *argv[])
 {
-    if(argc != 5)
+    if(argc != 4)
     {    
-        printf("Usage: ./GaussianBlurParallel InputImages/dataset OutputImages/dataset SerialOutputImages/dataset blockDim");
+        printf("Usage: ./GaussianBlurParallel InputImages/dataset OutputImages/dataset blockDim");
         exit(0);
     }
 
     // Get image folder paths
     const string INPUT_IMG_FLDR = argv[1];
     const string OUTPUT_IMG_FLDR = argv[2];
-    const string TESTING_IMG_FLDR = argv[3];
+    //const string TESTING_IMG_FLDR = argv[3];
     // Get blockDim
-    const int blockDim = stoi(argv[4]);
+    const int blockDim = stoi(argv[3]);
     if (blockDim != 8 && blockDim != 16 &&
         blockDim != 24 && blockDim != 32) {
 
@@ -790,6 +776,7 @@ int main(int argc, char *argv[])
             numImages * 1000.0 / time_ms
         );
     }
+
 
     //printf("The %i-NN classifier for %lu test instances and %lu train instances required %llu ms CPU time for OpenMP. Accuracy was %.2f\%\n", k, test->num_instances(), train->num_instances(), (long long unsigned int) time_difference, accuracy);
     }
