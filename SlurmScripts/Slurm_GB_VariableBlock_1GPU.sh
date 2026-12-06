@@ -9,10 +9,11 @@
 #SBATCH --output gb_variableblock_1gpu.log
 
 module load cuda
+nvcc -O3 -std=c++17 -arch=sm_89 GaussianBlurParallelVariableBlock.cu -o GaussianBlurPVB -lturbojpeg
 
 # Ensure all directories are empty
+rm -rf OutputImages
 for dir in "SmallDataset" "MediumDataset" "LargeDataset"; do
-    rm -rf "../OutputImages/${dir:?}/"*
     mkdir -p "../OutputImages/${dir}"
 done
 
@@ -21,20 +22,20 @@ echo "===== Running CUDA Gaussian Blur Variable Block Implementation with 1 GPU 
 echo "== Small Dataset =="
 for p in 8 16 24 32; do
     for i in 1 2 3; do
-        ../GaussianBlurParallelVariableBlock ../InputImages/SmallDataset ../OutputImages/SmallDataset ../SerialOutputImages/SmallDataset $p
+        ../GaussianBlurPVB ../InputImages/SmallDataset ../OutputImages/SmallDataset ../SerialOutputImages/SmallDataset $p
     done
 done
 
 echo "== Medium Dataset =="
 for p in 8 16 24 32; do
     for i in 1 2 3; do
-        ../GaussianBlurParallelVariableBlock ../InputImages/MediumDataset ../OutputImages/MediumDataset ../SerialOutputImages/MediumDataset $p
+        ../GaussianBlurPVB ../InputImages/MediumDataset ../OutputImages/MediumDataset ../SerialOutputImages/MediumDataset $p
     done
 done
 
 echo "== Large Dataset =="
 for p in 8 16 24 32; do
     for i in 1 2 3; do
-        ../GaussianBlurParallelVariableBlock ../InputImages/LargeDataset ../OutputImages/LargeDataset ../SerialOutputImages/LargeDataset $p
+        ../GaussianBlurPVB ../InputImages/LargeDataset ../OutputImages/LargeDataset ../SerialOutputImages/LargeDataset $p
     done
 done

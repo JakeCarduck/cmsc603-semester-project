@@ -53,3 +53,9 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+
+# Added: Compiled programs (since different systems need them recompiled)
+GaussianBlurParallel
+GaussianBlurPVB
+GaussianBlurSerial

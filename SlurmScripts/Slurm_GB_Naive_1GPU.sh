@@ -9,10 +9,11 @@
 #SBATCH --output gb_naive_1gpu.log
 
 module load cuda
+nvcc -O3 -std=c++17 -arch=sm_89 GaussianBlurParallel.cu -o GaussianBlurParallel -lturbojpeg
 
 # Ensure all directories are empty
+rm -rf OutputImages
 for dir in "SmallDataset" "MediumDataset" "LargeDataset"; do
-    rm -rf "../OutputImages/${dir:?}/"*
     mkdir -p "../OutputImages/${dir}"
 done
 
