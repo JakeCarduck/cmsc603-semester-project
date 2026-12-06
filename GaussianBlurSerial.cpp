@@ -225,7 +225,7 @@ int main(int argc, char *argv[])
 {
     if(argc != 3)
     {    
-        printf("Usage: ./GaussianBlurSerial InputImages/dataset SerialOutputImages/dataset");
+        printf("Usage: ./GaussianBlurSerial InputImages/dataset OutputImages/dataset");
         exit(0);
     }
 
@@ -243,9 +243,8 @@ int main(int argc, char *argv[])
     // Get input image filepaths
     vector<string> filepaths = getJpgPaths(INPUT_IMG_FLDR);
 
-    // Ensure proper batch size; if number of images in input folder smaller than batchSize, use smaller number
+    // Get number of images in folder
     int numImages = getNumImages(filepaths);
-    int batchSize = getBatchSize(numImages);
 
     // get all images' info
     // declare fileBuffer vector in main to retain ownership
@@ -255,9 +254,9 @@ int main(int argc, char *argv[])
 
 
     // Calculate Gaussian weights
-    const int BLUR_STRENGTH = 2;
-    const int BLUR_RADIUS = BLUR_STRENGTH * 3; // 2 * 3 = 6
-    const int NUM_WEIGHTS = BLUR_RADIUS * 2 + 1; // 6 * 2 + 1 = 13
+    const int BLUR_STRENGTH = 4;
+    const int BLUR_RADIUS = BLUR_STRENGTH * 3; // 4 * 3 = 12
+    const int NUM_WEIGHTS = BLUR_RADIUS * 2 + 1; // 12 * 2 + 1 = 25
     // weights
     float w[NUM_WEIGHTS]; // weight = e^-(x^2 / 2sigma^2)
     float sum = 0.0f;

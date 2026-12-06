@@ -417,9 +417,9 @@ int main(int argc, char *argv[])
 
 
     // Calculate Gaussian weights
-    const int BLUR_STRENGTH = 2;
-    const int BLUR_RADIUS = BLUR_STRENGTH * 3; // 2 * 3 = 6
-    const int NUM_WEIGHTS = BLUR_RADIUS * 2 + 1; // 6 * 2 + 1 = 13
+    const int BLUR_STRENGTH = 4;
+    const int BLUR_RADIUS = BLUR_STRENGTH * 3; // 4 * 3 = 12
+    const int NUM_WEIGHTS = BLUR_RADIUS * 2 + 1; // 12 * 2 + 1 = 25
     // weights
     float w[NUM_WEIGHTS]; // weight = e^-(x^2 / 2sigma^2)
     float sum = 0.0f;
@@ -520,9 +520,10 @@ int main(int argc, char *argv[])
         (end.tv_nsec - start.tv_nsec) / 1000000.0;
 
     printf(
-        "Processed %d images in %.3f ms\n",
+        "Processed %d images in %.3f ms with a blockDim of %d\n",
         numImages,
-        time_ms
+        time_ms,
+        blockDim
     );
 
     if (numImages > 0) {

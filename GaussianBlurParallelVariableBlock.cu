@@ -165,8 +165,8 @@ int reflectPixel(int index, int size) {
 
 //wight constant memory and constant memory for other things that are only calculated once
 constexpr int BLUR_STRENGTH = 4;
-constexpr int BLUR_RADIUS = BLUR_STRENGTH * 3; // 2 * 3 = 6
-constexpr int NUM_WEIGHTS = BLUR_RADIUS * 2 + 1; // 6 * 2 + 1 = 13
+constexpr int BLUR_RADIUS = BLUR_STRENGTH * 3; // 4 * 3 = 12
+constexpr int NUM_WEIGHTS = BLUR_RADIUS * 2 + 1; // 12 * 2 + 1 = 25
 
 // const expressions for tile dimensions
 //constexpr int H_BLOCK_X = 256;
@@ -478,7 +478,7 @@ int main(int argc, char *argv[])
     // Get image folder paths
     const string INPUT_IMG_FLDR = argv[1];
     const string OUTPUT_IMG_FLDR = argv[2];
-    //const string TESTING_IMG_FLDR = argv[3];
+
     // Get blockDim
     const int blockDim = stoi(argv[3]);
     if (blockDim != 8 && blockDim != 16 &&
@@ -765,9 +765,10 @@ int main(int argc, char *argv[])
         (end.tv_nsec - start.tv_nsec) / 1000000.0;
 
     printf(
-        "Processed %d images in %.3f ms\n",
+        "Processed %d images in %.3f ms with a blockDim of %d\n",
         numImages,
-        time_ms
+        time_ms,
+        blockDim
     );
 
     if (numImages > 0) {
