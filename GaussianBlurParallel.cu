@@ -392,7 +392,7 @@ int main(int argc, char *argv[])
     const string OUTPUT_IMG_FLDR = argv[2];
 
     // Get blockDim
-    const int blockDim = stoi(argv[4]);
+    const int blockDim = stoi(argv[3]);
 
     // all images have 1024x1024, RGB
     const int WIDTH = 1024;
