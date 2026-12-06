@@ -779,7 +779,7 @@ int main(int argc, char *argv[])
         (end.tv_nsec - start.tv_nsec) / 1000000.0;
 
     printf(
-        "Processed %d images in %.3f ms (serial)\n",
+        "Processed %d images in %.3f ms\n",
         numImages,
         time_ms
     );
