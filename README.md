@@ -1,4 +1,4 @@
 # cmsc603-semester-project
 
 
-For turbojpeg: sudo apt-get update && sudo apt-get install libturbojpeg0-dev
+For ImportImages.py: Need PyEnv to use. Further instructions are in the program's comments at top.

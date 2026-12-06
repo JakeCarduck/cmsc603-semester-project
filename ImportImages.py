@@ -1,5 +1,5 @@
 # Downloads images into InputImages directory
-# To use: "./.venv/bin/activate" (activates custom Python environment) then "python importImages.py" (runs this Python program)
+# To use: "./.venv/bin/activate" (activates custom Python environment) then "python ImportImages.py" (runs this Python program)
 
 import shutil
 from pathlib import Path
