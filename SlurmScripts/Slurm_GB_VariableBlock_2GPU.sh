@@ -3,7 +3,7 @@
 #SBATCH --nodes 1
 #SBATCH --ntasks 1
 #SBATCH --cpus-per-task 1
-#SBATCH --mem 1G
+#SBATCH --mem 16G
 #SBATCH --partition=gpu
 #SBATCH --gres=gpu:2
 #SBATCH --output gb_variableblock_2gpu.log
