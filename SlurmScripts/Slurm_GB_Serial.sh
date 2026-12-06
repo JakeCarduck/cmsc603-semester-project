@@ -8,7 +8,7 @@
 #SBATCH --gres=gpu:1
 #SBATCH --output gb_serial.log
 
-g++ -std=c++17 GaussianBlurSerial.cpp -o GaussianBlurSerial -I./TurboJpeg/usr/include -L./TurboJPEG/usr/lib/x86_64-linux-gnu -lturbojpeg
+g++ -std=c++17 ../GaussianBlurSerial.cpp -o ../GaussianBlurSerial -I./TurboJpeg/usr/include -L./TurboJPEG/usr/lib/x86_64-linux-gnu -lturbojpeg
 
 echo "===== Running Gaussian Blur Serial Implementation (First) ====="
 
