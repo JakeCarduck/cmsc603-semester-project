@@ -10,6 +10,8 @@
 
 module load cuda
 
+nvcc ../GaussianBlurParallelVariableBlock.cu -o ../GaussianBlurPVB -I../TurboJPEG/usr/include ../TurboJPEG/usr/lib/x86_64-linux-gnu/libturbojpeg.a
+
 # Ensure all directories are empty
 rm -rf OutputImages
 for dir in "SmallDataset" "MediumDataset" "LargeDataset"; do
