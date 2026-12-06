@@ -4,14 +4,15 @@
 import shutil
 from pathlib import Path
 from datasets import load_dataset
+import os
 
 
 
-# Dataset folder paths and the number of images for each folder
+# Dataset folder paths and the number of images for each folder (originally 100, 500, 2000)
 dataset_sizes = {
     100: "./InputImages/SmallDataset",
-    500: "./InputImages/MediumDataset",
-    2000: "./InputImages/LargeDataset"
+    250: "./InputImages/MediumDataset",
+    500: "./InputImages/LargeDataset"
 }
 sizes = dataset_sizes.keys()
 folders = dataset_sizes.values()
@@ -43,3 +44,8 @@ for img_num, sample in enumerate(dataset.take(sum(sizes))):
             img.save(f"{folder}/img_{img_num - offset:04d}.jpg", format="JPEG", quality=100)
             break # only save each image to 1 dataset
         offset += size
+print("Finished downloading!")
+
+# Clean up (delete dataset and exit) so program doesn't stay running
+del dataset
+os._exit(0)
