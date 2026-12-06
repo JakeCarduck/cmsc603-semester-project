@@ -1,0 +1,127 @@
+nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
+../GaussianBlurParallelVariableBlock.cu(172): warning #177-D: variable "H_BLOCK_X" was declared but never referenced
+  constexpr int H_BLOCK_X = 256;
+                ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+../GaussianBlurParallelVariableBlock.cu(174): warning #177-D: variable "V_BLOCK_X" was declared but never referenced
+  constexpr int V_BLOCK_X = 32;
+                ^
+
+../GaussianBlurParallelVariableBlock.cu(175): warning #177-D: variable "V_BLOCK_Y" was declared but never referenced
+  constexpr int V_BLOCK_Y = 8;
+                ^
+
+===== Running CUDA Gaussian Blur Variable Block Implementation with 2 GPUs (Fifth) =====
+== Small Dataset ==
+Using 2 GPUs and 4 total streams
+Processed 100 images in 1665.816 ms
+Throughput: 60.03 images/sec
+Using 2 GPUs and 4 total streams
+Processed 100 images in 1331.223 ms
+Throughput: 75.12 images/sec
+Using 2 GPUs and 4 total streams
+Processed 100 images in 1156.436 ms
+Throughput: 86.47 images/sec
+Using 2 GPUs and 4 total streams
+Processed 100 images in 1157.187 ms
+Throughput: 86.42 images/sec
+Using 2 GPUs and 4 total streams
+Processed 100 images in 1157.361 ms
+Throughput: 86.40 images/sec
+Using 2 GPUs and 4 total streams
+Processed 100 images in 1156.000 ms
+Throughput: 86.51 images/sec
+Using 2 GPUs and 4 total streams
+Processed 100 images in 1175.013 ms
+Throughput: 85.11 images/sec
+Using 2 GPUs and 4 total streams
+Processed 100 images in 1154.090 ms
+Throughput: 86.65 images/sec
+Using 2 GPUs and 4 total streams
+Processed 100 images in 1155.699 ms
+Throughput: 86.53 images/sec
+Using 2 GPUs and 4 total streams
+Processed 100 images in 1155.254 ms
+Throughput: 86.56 images/sec
+Using 2 GPUs and 4 total streams
+Processed 100 images in 1155.194 ms
+Throughput: 86.57 images/sec
+Using 2 GPUs and 4 total streams
+Processed 100 images in 1156.401 ms
+Throughput: 86.48 images/sec
+== Medium Dataset ==
+Using 2 GPUs and 4 total streams
+Processed 500 images in 4153.168 ms
+Throughput: 120.39 images/sec
+Using 2 GPUs and 4 total streams
+Processed 500 images in 4430.386 ms
+Throughput: 112.86 images/sec
+Using 2 GPUs and 4 total streams
+Processed 500 images in 4158.826 ms
+Throughput: 120.23 images/sec
+Using 2 GPUs and 4 total streams
+Processed 500 images in 4154.369 ms
+Throughput: 120.36 images/sec
+Using 2 GPUs and 4 total streams
+Processed 500 images in 4160.309 ms
+Throughput: 120.18 images/sec
+Using 2 GPUs and 4 total streams
+Processed 500 images in 4154.534 ms
+Throughput: 120.35 images/sec
+Using 2 GPUs and 4 total streams
+Processed 500 images in 4155.966 ms
+Throughput: 120.31 images/sec
+Using 2 GPUs and 4 total streams
+Processed 500 images in 4160.029 ms
+Throughput: 120.19 images/sec
+Using 2 GPUs and 4 total streams
+Processed 500 images in 4151.095 ms
+Throughput: 120.45 images/sec
+Using 2 GPUs and 4 total streams
+Processed 500 images in 4160.643 ms
+Throughput: 120.17 images/sec
+Using 2 GPUs and 4 total streams
+Processed 500 images in 4157.137 ms
+Throughput: 120.28 images/sec
+Using 2 GPUs and 4 total streams
+Processed 500 images in 4157.193 ms
+Throughput: 120.27 images/sec
+== Large Dataset ==
+Using 2 GPUs and 4 total streams
+Processed 2000 images in 15349.729 ms
+Throughput: 130.30 images/sec
+Using 2 GPUs and 4 total streams
+Processed 2000 images in 15352.812 ms
+Throughput: 130.27 images/sec
+Using 2 GPUs and 4 total streams
+Processed 2000 images in 15339.820 ms
+Throughput: 130.38 images/sec
+Using 2 GPUs and 4 total streams
+Processed 2000 images in 15360.490 ms
+Throughput: 130.20 images/sec
+Using 2 GPUs and 4 total streams
+Processed 2000 images in 15389.555 ms
+Throughput: 129.96 images/sec
+Using 2 GPUs and 4 total streams
+Processed 2000 images in 15383.533 ms
+Throughput: 130.01 images/sec
+Using 2 GPUs and 4 total streams
+Processed 2000 images in 15377.188 ms
+Throughput: 130.06 images/sec
+Using 2 GPUs and 4 total streams
+Processed 2000 images in 15388.489 ms
+Throughput: 129.97 images/sec
+Using 2 GPUs and 4 total streams
+Processed 2000 images in 15371.488 ms
+Throughput: 130.11 images/sec
+Using 2 GPUs and 4 total streams
+Processed 2000 images in 15335.607 ms
+Throughput: 130.42 images/sec
+Using 2 GPUs and 4 total streams
+Processed 2000 images in 15362.103 ms
+Throughput: 130.19 images/sec
+Using 2 GPUs and 4 total streams
+Processed 2000 images in 15363.519 ms
+Throughput: 130.18 images/sec

@@ -1,0 +1,77 @@
+nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
+===== Running CUDA Gaussian Blur Naive Implementation with 2 GPUs (Third) =====
+== Small Dataset ==
+Processed 100 images in 1846.273 ms
+Throughput: 54.16 images/sec
+Processed 100 images in 1120.987 ms
+Throughput: 89.21 images/sec
+Processed 100 images in 1098.729 ms
+Throughput: 91.01 images/sec
+Processed 100 images in 1104.450 ms
+Throughput: 90.54 images/sec
+Processed 100 images in 1101.668 ms
+Throughput: 90.77 images/sec
+Processed 100 images in 1106.902 ms
+Throughput: 90.34 images/sec
+Processed 100 images in 1105.702 ms
+Throughput: 90.44 images/sec
+Processed 100 images in 1114.115 ms
+Throughput: 89.76 images/sec
+Processed 100 images in 1119.335 ms
+Throughput: 89.34 images/sec
+Processed 100 images in 1119.269 ms
+Throughput: 89.34 images/sec
+Processed 100 images in 1116.224 ms
+Throughput: 89.59 images/sec
+Processed 100 images in 1134.307 ms
+Throughput: 88.16 images/sec
+== Medium Dataset ==
+Processed 500 images in 5773.593 ms
+Throughput: 86.60 images/sec
+Processed 500 images in 5442.163 ms
+Throughput: 91.88 images/sec
+Processed 500 images in 4990.098 ms
+Throughput: 100.20 images/sec
+Processed 500 images in 5033.790 ms
+Throughput: 99.33 images/sec
+Processed 500 images in 4997.371 ms
+Throughput: 100.05 images/sec
+Processed 500 images in 5016.765 ms
+Throughput: 99.67 images/sec
+Processed 500 images in 5027.997 ms
+Throughput: 99.44 images/sec
+Processed 500 images in 5027.524 ms
+Throughput: 99.45 images/sec
+Processed 500 images in 5034.297 ms
+Throughput: 99.32 images/sec
+Processed 500 images in 5475.873 ms
+Throughput: 91.31 images/sec
+Processed 500 images in 5018.989 ms
+Throughput: 99.62 images/sec
+Processed 500 images in 5035.688 ms
+Throughput: 99.29 images/sec
+== Large Dataset ==
+Processed 2000 images in 19838.932 ms
+Throughput: 100.81 images/sec
+Processed 2000 images in 19403.311 ms
+Throughput: 103.08 images/sec
+Processed 2000 images in 19534.739 ms
+Throughput: 102.38 images/sec
+Processed 2000 images in 19657.973 ms
+Throughput: 101.74 images/sec
+Processed 2000 images in 19588.302 ms
+Throughput: 102.10 images/sec
+Processed 2000 images in 19545.140 ms
+Throughput: 102.33 images/sec
+Processed 2000 images in 19605.375 ms
+Throughput: 102.01 images/sec
+Processed 2000 images in 19485.614 ms
+Throughput: 102.64 images/sec
+Processed 2000 images in 19526.318 ms
+Throughput: 102.43 images/sec
+Processed 2000 images in 19548.005 ms
+Throughput: 102.31 images/sec
+Processed 2000 images in 19603.153 ms
+Throughput: 102.02 images/sec
+Processed 2000 images in 19637.075 ms
+Throughput: 101.85 images/sec

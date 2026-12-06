@@ -1,0 +1,77 @@
+nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
+===== Running CUDA Gaussian Blur Naive Implementation with 1 GPU (Second) =====
+== Small Dataset ==
+Processed 100 images in 1792.187 ms
+Throughput: 55.80 images/sec
+Processed 100 images in 1088.078 ms
+Throughput: 91.91 images/sec
+Processed 100 images in 1088.328 ms
+Throughput: 91.88 images/sec
+Processed 100 images in 1095.515 ms
+Throughput: 91.28 images/sec
+Processed 100 images in 1091.530 ms
+Throughput: 91.61 images/sec
+Processed 100 images in 1100.559 ms
+Throughput: 90.86 images/sec
+Processed 100 images in 1097.100 ms
+Throughput: 91.15 images/sec
+Processed 100 images in 1096.002 ms
+Throughput: 91.24 images/sec
+Processed 100 images in 1100.059 ms
+Throughput: 90.90 images/sec
+Processed 100 images in 1092.910 ms
+Throughput: 91.50 images/sec
+Processed 100 images in 1098.163 ms
+Throughput: 91.06 images/sec
+Processed 100 images in 1103.205 ms
+Throughput: 90.64 images/sec
+== Medium Dataset ==
+Processed 500 images in 5712.586 ms
+Throughput: 87.53 images/sec
+Processed 500 images in 4936.629 ms
+Throughput: 101.28 images/sec
+Processed 500 images in 4924.202 ms
+Throughput: 101.54 images/sec
+Processed 500 images in 4974.669 ms
+Throughput: 100.51 images/sec
+Processed 500 images in 5001.117 ms
+Throughput: 99.98 images/sec
+Processed 500 images in 4963.732 ms
+Throughput: 100.73 images/sec
+Processed 500 images in 4947.988 ms
+Throughput: 101.05 images/sec
+Processed 500 images in 4961.334 ms
+Throughput: 100.78 images/sec
+Processed 500 images in 4965.166 ms
+Throughput: 100.70 images/sec
+Processed 500 images in 4975.528 ms
+Throughput: 100.49 images/sec
+Processed 500 images in 4999.794 ms
+Throughput: 100.00 images/sec
+Processed 500 images in 4988.072 ms
+Throughput: 100.24 images/sec
+== Large Dataset ==
+Processed 2000 images in 19543.246 ms
+Throughput: 102.34 images/sec
+Processed 2000 images in 19363.222 ms
+Throughput: 103.29 images/sec
+Processed 2000 images in 19262.027 ms
+Throughput: 103.83 images/sec
+Processed 2000 images in 19348.598 ms
+Throughput: 103.37 images/sec
+Processed 2000 images in 19342.575 ms
+Throughput: 103.40 images/sec
+Processed 2000 images in 19325.074 ms
+Throughput: 103.49 images/sec
+Processed 2000 images in 19338.591 ms
+Throughput: 103.42 images/sec
+Processed 2000 images in 19369.617 ms
+Throughput: 103.25 images/sec
+Processed 2000 images in 19402.706 ms
+Throughput: 103.08 images/sec
+Processed 2000 images in 19353.206 ms
+Throughput: 103.34 images/sec
+Processed 2000 images in 19451.951 ms
+Throughput: 102.82 images/sec
+Processed 2000 images in 19471.729 ms
+Throughput: 102.71 images/sec
