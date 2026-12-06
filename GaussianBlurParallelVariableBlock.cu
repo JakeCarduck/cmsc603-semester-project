@@ -164,7 +164,7 @@ int reflectPixel(int index, int size) {
 }
 
 //wight constant memory and constant memory for other things that are only calculated once
-constexpr int BLUR_STRENGTH = 2;
+constexpr int BLUR_STRENGTH = 4;
 constexpr int BLUR_RADIUS = BLUR_STRENGTH * 3; // 2 * 3 = 6
 constexpr int NUM_WEIGHTS = BLUR_RADIUS * 2 + 1; // 6 * 2 + 1 = 13
 
