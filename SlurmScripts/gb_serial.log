@@ -1,0 +1,22 @@
+===== Running Gaussian Blur Serial Implementation (First) =====
+== Small Dataset ==
+Processed 100 images in 23054.864 ms (serial)
+Throughput: 4.34 images/sec
+Processed 100 images in 22958.813 ms (serial)
+Throughput: 4.36 images/sec
+Processed 100 images in 23008.505 ms (serial)
+Throughput: 4.35 images/sec
+== Medium Dataset ==
+Processed 500 images in 116168.609 ms (serial)
+Throughput: 4.30 images/sec
+Processed 500 images in 115726.164 ms (serial)
+Throughput: 4.32 images/sec
+Processed 500 images in 115296.615 ms (serial)
+Throughput: 4.34 images/sec
+== Large Dataset ==
+Processed 2000 images in 466047.508 ms (serial)
+Throughput: 4.29 images/sec
+Processed 2000 images in 463679.337 ms (serial)
+Throughput: 4.31 images/sec
+Processed 2000 images in 462468.940 ms (serial)
+Throughput: 4.32 images/sec
