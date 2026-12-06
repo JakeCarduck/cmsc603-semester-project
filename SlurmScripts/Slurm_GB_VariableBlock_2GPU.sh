@@ -9,7 +9,7 @@
 #SBATCH --output gb_variableblock_2gpu.log
 
 module load cuda
-nvcc -O3 -std=c++17 -arch=sm_89 GaussianBlurParallelVariableBlock.cu -o GaussianBlurPVB -lturbojpeg
+nvcc -O3 -std=c++17 -arch=sm_89 GaussianBlurParallelVariableBlock.cu -o GaussianBlurPVB -I./TurboJpeg/usr/include -L./TurboJPEG/usr/lib/x86_64-linux-gnu -lturbojpeg
 
 # Ensure all directories are empty
 rm -rf OutputImages
