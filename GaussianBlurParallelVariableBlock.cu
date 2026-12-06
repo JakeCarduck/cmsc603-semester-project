@@ -1,4 +1,4 @@
-// TODO: Details
+// A CUDA implementation of Gaussian Blur that uses tiles and shared memory.
 
 #include <cuda_runtime.h>
 #include <stdio.h>

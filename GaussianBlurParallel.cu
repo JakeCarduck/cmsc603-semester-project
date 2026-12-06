@@ -1,4 +1,4 @@
-// TODO: Details
+// A naive CUDA implementation of Gaussian Blur.
 
 #include <cuda_runtime.h>
 #include <stdio.h>

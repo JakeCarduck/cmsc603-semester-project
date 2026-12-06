@@ -1,4 +1,4 @@
-// TODO: Details
+// A serial implementation of Gaussian Blur.
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -148,8 +148,14 @@ int reflectPixel(int index, int size) {
     return index;
 }
 
-/* TODO
- *
+/* Performs Gaussian Blur.
+ * @param images A pointer to the images' bytes.
+ * @param output A pointer to where the blurred images' bytes should be outputted.
+ * @param weights The Gaussian weights.
+ * @param BLUR_RADIUS The radius (how many pixels in each direction) to apply Gaussian blur.
+ * @param WIDTH The width shared by all images.
+ * @param HEIGHT The height shared by all images.
+ * @param CHANNELS The number of color channels shared by all images (typically RGB + padding bit for memory coalescence purposes)
 */
 void GaussianBlur(uint8_t* images, uint8_t* output, float* weights, const int BLUR_RADIUS, const int WIDTH, const int HEIGHT, const int CHANNELS) {
     const int STRIDE = WIDTH * CHANNELS;
