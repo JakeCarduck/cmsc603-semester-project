@@ -4,7 +4,7 @@ serial: GaussianBlurSerial.cpp
 naive: GaussianBlurParallel.cu
 	nvcc -O3 -std=c++17 -arch=sm_89 GaussianBlurParallel.cu -o GaussianBlurParallel -I./TurboJPEG/usr/include ./TurboJPEG/usr/lib/x86_64-linux-gnu/libturbojpeg.a
 final: GaussianBlurParallelVariableBlock.cu
-	nvcc GaussianBlurParallelVariableBlock.cu -o GaussianBlurPVB -I./TurboJPEG/usr/include ./TurboJPEG/usr/lib/x86_64-linux-gnu/libturbojpeg.a
+	nvcc -O3 -std=c++17 -arch=sm_89 GaussianBlurParallelVariableBlock.cu -o GaussianBlurPVB -I./TurboJPEG/usr/include ./TurboJPEG/usr/lib/x86_64-linux-gnu/libturbojpeg.a
 clean:
 	rm -f GaussianBlurSerial GaussianBlurParallel GaussianBlurParallelVariableBlock
 	rm -rf OutputImages

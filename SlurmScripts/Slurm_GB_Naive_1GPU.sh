@@ -10,10 +10,10 @@
 
 module load cuda
 
-nvcc -O3 -std=c++17 -arch=sm_89 ../GaussianBlurParallel.cu -o ../GaussianBlurParallel -I../TurboJPEG/usr/include ../TurboJPEG/usr/lib/x86_64-linux-gnu/libturbojpeg.a
+nvcc -O3 -std=c++17 -arch=native ../GaussianBlurParallel.cu -o ../GaussianBlurParallel -I../TurboJPEG/usr/include ../TurboJPEG/usr/lib/x86_64-linux-gnu/libturbojpeg.a
 
 # Ensure all directories are empty
-rm -rf OutputImages
+rm -rf ../OutputImages
 for dir in "SmallDataset" "MediumDataset" "LargeDataset"; do
     mkdir -p "../OutputImages/${dir}"
 done
