@@ -21,21 +21,21 @@ done
 echo "===== Running CUDA Gaussian Blur Variable Block Implementation with 2 GPUs (Fifth) ====="
 
 echo "== Small Dataset =="
-for p in 8 16 24 32; do
+for p in 8 16 32; do
     for i in 1 2 3; do
         ../GaussianBlurPVB ../InputImages/SmallDataset ../OutputImages/SmallDataset $p
     done
 done
 
 echo "== Medium Dataset =="
-for p in 8 16 24 32; do
+for p in 8 16 32; do
     for i in 1 2 3; do
         ../GaussianBlurPVB ../InputImages/MediumDataset ../OutputImages/MediumDataset $p
     done
 done
 
 echo "== Large Dataset =="
-for p in 8 16 24 32; do
+for p in 8 16 32; do
     for i in 1 2 3; do
         ../GaussianBlurPVB ../InputImages/LargeDataset ../OutputImages/LargeDataset $p
     done
