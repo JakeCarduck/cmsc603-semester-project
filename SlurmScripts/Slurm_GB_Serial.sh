@@ -7,6 +7,8 @@
 #SBATCH --partition=cpu
 #SBATCH --output gb_serial.log
 
+g++ -std=c++17 GaussianBlurSerial.cpp -o GaussianBlurSerial -I./TurboJPEG/usr/include ./TurboJPEG/usr/lib/x86_64-linux-gnu/libturbojpeg.a
+
 echo "===== Running Gaussian Blur Serial Implementation (First) ====="
 
 echo "== Small Dataset =="
