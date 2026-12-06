@@ -175,7 +175,7 @@ constexpr int V_BLOCK_X = 32;
 constexpr int V_BLOCK_Y = 8;
 
 
-__constant__ float d_weights[13];
+__constant__ float d_weights[NUM_WEIGHTS];
 
 __global__ void GaussianBlurHorizontal(
     const uint8_t* images,
