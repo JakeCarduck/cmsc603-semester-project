@@ -6,6 +6,7 @@
 #SBATCH --mem 16G
 #SBATCH --partition=gpu
 #SBATCH --gres=gpu:2
+#SBATCH --exclude=athena514
 #SBATCH --output gb_variableblock_2gpu.log
 
 module load cuda
