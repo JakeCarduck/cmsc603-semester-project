@@ -11,6 +11,7 @@
 #include <tuple>
 #include <fstream>
 #include <turbojpeg.h>
+#include <time.h>
 
 using namespace std;
 
@@ -25,6 +26,32 @@ void checkCuda(cudaError_t error) {
 
         exit(EXIT_FAILURE);
     }
+}
+
+// CPU wall-clock time, in milliseconds.
+double getTimeMs() {
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC_RAW, &t);
+    return t.tv_sec * 1000.0 + t.tv_nsec / 1000000.0;
+}
+
+// One reusable set of events for the synchronous default stream.
+struct BatchEvents {
+    cudaEvent_t start;
+    cudaEvent_t h2dEnd;
+    cudaEvent_t kernelEnd;
+    cudaEvent_t d2hEnd;
+};
+
+void collectTimings(const BatchEvents& e, double& h2d_ms,
+                    double& kernel_ms, double& d2h_ms) {
+    float elapsed;
+    checkCuda(cudaEventElapsedTime(&elapsed, e.start, e.h2dEnd));
+    h2d_ms += elapsed;
+    checkCuda(cudaEventElapsedTime(&elapsed, e.h2dEnd, e.kernelEnd));
+    kernel_ms += elapsed;
+    checkCuda(cudaEventElapsedTime(&elapsed, e.kernelEnd, e.d2hEnd));
+    d2h_ms += elapsed;
 }
 
 /* Gets the filepaths for all of the images/files in a folder.
@@ -326,7 +353,9 @@ void GaussianBlur(uint8_t* images, uint8_t* output, float* weights, const int BL
 */
 
 //Updated for cuda implementation
-void GaussianBlur(uint8_t* images, uint8_t* output, float* weights, const int BLUR_RADIUS, const int WIDTH, const int HEIGHT, const int CHANNELS, const int BLOCKDIM){
+void GaussianBlur(uint8_t* images, uint8_t* output, float* weights, const int BLUR_RADIUS, const int WIDTH, const int HEIGHT, const int CHANNELS, const int BLOCKDIM,
+                  const BatchEvents& timing, double& h2d_ms,
+                  double& kernel_ms, double& d2h_ms){
     //declare important constants
     const size_t IMAGE_BYTES = static_cast<size_t>(WIDTH) * HEIGHT * CHANNELS;
 
@@ -344,17 +373,16 @@ void GaussianBlur(uint8_t* images, uint8_t* output, float* weights, const int BL
     checkCuda(cudaMalloc(&d_output, IMAGE_BYTES));
     checkCuda(cudaMalloc(&d_weights, WEIGHT_BYTES));
     
-    //transfer input image to the GPU. This will be done with batches later.
-    checkCuda(cudaMemcpy(d_images,images,IMAGE_BYTES,cudaMemcpyHostToDevice));
-
-
-    //transer the weights too
-    checkCuda(cudaMemcpy(d_weights,weights,WEIGHT_BYTES,cudaMemcpyHostToDevice));
-
     //block and grid dims
     dim3 block (BLOCKDIM,BLOCKDIM);
 
     dim3 grid((WIDTH + block.x - 1) / block.x,  (HEIGHT + block.y - 1) / block.y);
+
+    // Time both the image and weight transfers on the default stream.
+    checkCuda(cudaEventRecord(timing.start, 0));
+    checkCuda(cudaMemcpy(d_images,images,IMAGE_BYTES,cudaMemcpyHostToDevice));
+    checkCuda(cudaMemcpy(d_weights,weights,WEIGHT_BYTES,cudaMemcpyHostToDevice));
+    checkCuda(cudaEventRecord(timing.h2dEnd, 0));
 
     //horizontal convo
     GaussianBlurHorizontal<<<grid, block>>>(d_images, d_temp, d_weights, BLUR_RADIUS, WIDTH, HEIGHT, CHANNELS);
@@ -368,8 +396,15 @@ void GaussianBlur(uint8_t* images, uint8_t* output, float* weights, const int BL
     //Double check that too
     checkCuda(cudaGetLastError());
 
+    checkCuda(cudaEventRecord(timing.kernelEnd, 0));
+
     //transfer memory back to CPU
     checkCuda(cudaMemcpy(output, d_output, IMAGE_BYTES, cudaMemcpyDeviceToHost));
+    checkCuda(cudaEventRecord(timing.d2hEnd, 0));
+
+    // Wait for the final timing event before reading or reusing the events.
+    checkCuda(cudaEventSynchronize(timing.d2hEnd));
+    collectTimings(timing, h2d_ms, kernel_ms, d2h_ms);
 
     // Release GPU memory
     checkCuda(cudaFree(d_images));
@@ -393,6 +428,13 @@ int main(int argc, char *argv[])
 
     // Get blockDim
     const int blockDim = stoi(argv[3]);
+
+    const double totalStart = getTimeMs();
+    double decode_ms = 0.0;
+    double encode_ms = 0.0;
+    double h2d_ms = 0.0;
+    double d2h_ms = 0.0;
+    double kernel_ms = 0.0;
 
     // all images have 1024x1024, RGB
     const int WIDTH = 1024;
@@ -441,22 +483,36 @@ int main(int argc, char *argv[])
     vector<uint8_t> blurredImages(numImages * UNCOMPRESSED_BYTES);
 
 
-    struct timespec start, end;
-    // Start timer
-    clock_gettime(CLOCK_MONOTONIC_RAW, &start);
+    // Include resource allocation and cleanup in processing time.
+    const double processingStart = getTimeMs();
+
+    BatchEvents events;
+    checkCuda(cudaEventCreate(&events.start));
+    checkCuda(cudaEventCreate(&events.h2dEnd));
+    checkCuda(cudaEventCreate(&events.kernelEnd));
+    checkCuda(cudaEventCreate(&events.d2hEnd));
     
     // program
     for (int i = 0; i < numImages; i++) {
         // get location in output image buffer
         uint8_t* output = blurredImages.data() + (i * UNCOMPRESSED_BYTES);
         // decompress the jpg image
+        double decodeStart = getTimeMs();
         tjDecompress2(tjd, fileStarts[i], fileSizes[i], decompPtr, WIDTH, STRIDE, HEIGHT, TJPF_RGBX, TJFLAG_FASTDCT);
+        decode_ms += getTimeMs() - decodeStart;
+
         // perform Gaussian blur on the image (store in output)
-        GaussianBlur(decompPtr, output, w, BLUR_RADIUS, WIDTH, HEIGHT, CHANNELS,blockDim);
+        GaussianBlur(decompPtr, output, w, BLUR_RADIUS, WIDTH, HEIGHT,
+                     CHANNELS, blockDim, events, h2d_ms, kernel_ms, d2h_ms);
     }
 
+    checkCuda(cudaEventDestroy(events.start));
+    checkCuda(cudaEventDestroy(events.h2dEnd));
+    checkCuda(cudaEventDestroy(events.kernelEnd));
+    checkCuda(cudaEventDestroy(events.d2hEnd));
+
     // Stop timer
-    clock_gettime(CLOCK_MONOTONIC_RAW, &end);
+    const double processing_ms = getTimeMs() - processingStart;
 
     // Create output directory if it doesn't exist
     filesystem::create_directories(OUTPUT_IMG_FLDR);
@@ -473,19 +529,18 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    for (int i = 0; i < numImages; i++){
-
-        uint8_t* output = blurredImages.data() + (i * UNCOMPRESSED_BYTES);
-        // compress the blured image
-        tjCompress2(tjc, output, WIDTH, STRIDE, HEIGHT, TJPF_RGBX, &destBuf, &destSize, TJSAMP_420, quality, TJFLAG_FASTDCT);
-    }
-
     for (int i = 0; i < numImages; i++) {
         // get location in output image buffer
         uint8_t* output = blurredImages.data() + (i * UNCOMPRESSED_BYTES);
         // compress the jpg image
-        if (tjCompress2(tjc, output, WIDTH, STRIDE, HEIGHT, TJPF_RGBX, &destBuf, &destSize, TJSAMP_420, quality, TJFLAG_FASTDCT) != 0 )
-        {fprintf(stderr, "compression failed for image %d\n", i);
+        double encodeStart = getTimeMs();
+        int result = tjCompress2(tjc, output, WIDTH, STRIDE, HEIGHT,
+                                 TJPF_RGBX, &destBuf, &destSize,
+                                 TJSAMP_420, quality, TJFLAG_FASTDCT);
+        encode_ms += getTimeMs() - encodeStart;
+
+        if (result != 0) {
+            fprintf(stderr, "compression failed for image %d\n", i);
         tjFree(destBuf);
         tjDestroy(tjc);
         tjDestroy(tjd);
@@ -510,27 +565,28 @@ int main(int argc, char *argv[])
 
 
     }
-    // clean up
+    // Clean up JPEG resources exactly once.
     tjFree(destBuf);
-    //tjDestroy(tjc);
+    tjDestroy(tjc);
+    tjDestroy(tjd);
 
-    double time_ms =
-        (end.tv_sec - start.tv_sec) * 1000.0 +
-        (end.tv_nsec - start.tv_nsec) / 1000000.0;
+    const double total_ms = getTimeMs() - totalStart;
+    const double non_kernel_ms = decode_ms + encode_ms + h2d_ms + d2h_ms;
 
     printf(
-        "Processed %d images in %.3f ms with a blockDim of %d\n",
-        numImages,
-        time_ms,
-        blockDim
+
+        "Block dimension arg:    %d\n"
+        "Threads per block:      %d\n"
+        "Total runtime:          %10.3f ms\n"
+        "Non-kernel execution:   %10.3f ms\n"
+        "Kernel execution:       %10.3f ms\n"
+        "\n",
+        blockDim,
+        blockDim * blockDim,
+        total_ms,
+        non_kernel_ms,
+        kernel_ms
     );
 
-    if (numImages > 0) {
-        printf(
-            "Throughput: %.2f images/sec\n",
-            numImages * 1000.0 / time_ms
-        );
-    }
-
-    //printf("The %i-NN classifier for %lu test instances and %lu train instances required %llu ms CPU time for OpenMP. Accuracy was %.2f\%\n", k, test->num_instances(), train->num_instances(), (long long unsigned int) time_difference, accuracy);
-    }
+    return 0;
+}

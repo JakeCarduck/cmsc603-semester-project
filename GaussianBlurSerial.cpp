@@ -10,8 +10,16 @@
 #include <tuple>
 #include <fstream>
 #include <turbojpeg.h>
+#include <time.h>
 
 using namespace std;
+
+// Monotonic wall-clock time in milliseconds, matching the CUDA baselines.
+double getTimeMs() {
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC_RAW, &t);
+    return t.tv_sec * 1000.0 + t.tv_nsec / 1000000.0;
+}
 
 
 
@@ -156,13 +164,17 @@ int reflectPixel(int index, int size) {
  * @param WIDTH The width shared by all images.
  * @param HEIGHT The height shared by all images.
  * @param CHANNELS The number of color channels shared by all images (typically RGB + padding bit for memory coalescence purposes)
+ * @param kernel_ms Accumulated CPU convolution time in milliseconds.
 */
-void GaussianBlur(uint8_t* images, uint8_t* output, float* weights, const int BLUR_RADIUS, const int WIDTH, const int HEIGHT, const int CHANNELS) {
+void GaussianBlur(uint8_t* images, uint8_t* output, float* weights, const int BLUR_RADIUS, const int WIDTH, const int HEIGHT, const int CHANNELS, double& kernel_ms) {
     const int STRIDE = WIDTH * CHANNELS;
     // create a temporary array for storing results of horizontal pass (same size as images/output)
     vector<uint8_t> temp(WIDTH * HEIGHT * CHANNELS);
     uint8_t* tempPtr = temp.data();
     
+    // Time the two convolution passes, excluding temporary-buffer allocation.
+    const double kernelStart = getTimeMs();
+
     // Horizontal pass
     for (int y = 0; y < HEIGHT; y++) {
         // get correct row in the image and temp output arrays
@@ -222,6 +234,7 @@ void GaussianBlur(uint8_t* images, uint8_t* output, float* weights, const int BL
         }
     }
 
+    kernel_ms += getTimeMs() - kernelStart;
     return;
 }
 
@@ -238,6 +251,11 @@ int main(int argc, char *argv[])
     // Get image folder paths
     const string INPUT_IMG_FLDR = argv[1];
     const string OUTPUT_IMG_FLDR = argv[2]; // these will be the SerialOutputImages comparison for the CUDA implementation
+
+    const double totalStart = getTimeMs();
+    double decode_ms = 0.0;
+    double encode_ms = 0.0;
+    double kernel_ms = 0.0;
 
     // all images have 1024x1024, RGB
     const int WIDTH = 1024;
@@ -285,22 +303,23 @@ int main(int argc, char *argv[])
     vector<uint8_t> blurredImages(numImages * UNCOMPRESSED_BYTES);
 
 
-    struct timespec start, end;
-    // Start timer
-    clock_gettime(CLOCK_MONOTONIC_RAW, &start);
+    // Start processing timer (decode and serial blur, including temporary allocations).
+    const double processingStart = getTimeMs();
     
     // program
     for (int i = 0; i < numImages; i++) {
         // get location in output image buffer
         uint8_t* output = blurredImages.data() + (i * UNCOMPRESSED_BYTES);
         // decompress the jpg image
+        const double decodeStart = getTimeMs();
         tjDecompress2(tjd, fileStarts[i], fileSizes[i], decompPtr, WIDTH, STRIDE, HEIGHT, TJPF_RGBX, TJFLAG_FASTDCT);
+        decode_ms += getTimeMs() - decodeStart;
         // perform Gaussian blur on the image (store in output)
-        GaussianBlur(decompPtr, output, w, BLUR_RADIUS, WIDTH, HEIGHT, CHANNELS);
+        GaussianBlur(decompPtr, output, w, BLUR_RADIUS, WIDTH, HEIGHT, CHANNELS, kernel_ms);
     }
 
     // Stop timer
-    clock_gettime(CLOCK_MONOTONIC_RAW, &end);
+    const double processing_ms = getTimeMs() - processingStart;
 
     // Create output directory if it doesn't exist
     filesystem::create_directories(OUTPUT_IMG_FLDR);
@@ -317,23 +336,22 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    for (int i = 0; i < numImages; i++){
-
-        uint8_t* output = blurredImages.data() + (i * UNCOMPRESSED_BYTES);
-        // compress the blured image
-        tjCompress2(tjc, output, WIDTH, STRIDE, HEIGHT, TJPF_RGBX, &destBuf, &destSize, TJSAMP_420, quality, TJFLAG_FASTDCT);
-    }
-
     for (int i = 0; i < numImages; i++) {
         // get location in output image buffer
         uint8_t* output = blurredImages.data() + (i * UNCOMPRESSED_BYTES);
         // compress the jpg image
-        if (tjCompress2(tjc, output, WIDTH, STRIDE, HEIGHT, TJPF_RGBX, &destBuf, &destSize, TJSAMP_420, quality, TJFLAG_FASTDCT) != 0 )
-        {fprintf(stderr, "compression failed for image %d\n", i);
-        tjFree(destBuf);
-        tjDestroy(tjc);
-        tjDestroy(tjd);
-        return 1;
+        const double encodeStart = getTimeMs();
+        int result = tjCompress2(tjc, output, WIDTH, STRIDE, HEIGHT,
+                                 TJPF_RGBX, &destBuf, &destSize,
+                                 TJSAMP_420, quality, TJFLAG_FASTDCT);
+        encode_ms += getTimeMs() - encodeStart;
+
+        if (result != 0) {
+            fprintf(stderr, "compression failed for image %d\n", i);
+            tjFree(destBuf);
+            tjDestroy(tjc);
+            tjDestroy(tjd);
+            return 1;
         }
         //create output filepath
         filesystem::path outputPath = filesystem::path(OUTPUT_IMG_FLDR) / filesystem::path(filepaths[i]).filename();
@@ -354,26 +372,26 @@ int main(int argc, char *argv[])
 
 
     }
-    // clean up
+    // Clean up JPEG resources exactly once.
     tjFree(destBuf);
-    //tjDestroy(tjc);
+    tjDestroy(tjc);
+    tjDestroy(tjd);
 
-    double time_ms =
-        (end.tv_sec - start.tv_sec) * 1000.0 +
-        (end.tv_nsec - start.tv_nsec) / 1000000.0;
+    const double total_ms = getTimeMs() - totalStart;
+    // The serial version has no H2D or D2H transfers.
+    const double non_kernel_ms = decode_ms + encode_ms;
 
     printf(
-        "Processed %d images in %.3f ms (serial)\n",
-        numImages,
-        time_ms
+        "Total runtime:          %10.3f ms\n"
+        "Processing time:        %10.3f ms\n"
+        "Non-kernel execution:   %10.3f ms\n"
+        "Kernel execution:       %10.3f ms\n"
+        ,
+        total_ms,
+        processing_ms,
+        non_kernel_ms,
+        kernel_ms
     );
 
-    if (numImages > 0) {
-        printf(
-            "Throughput: %.2f images/sec\n",
-            numImages * 1000.0 / time_ms
-        );
-    }
-
-    //printf("The %i-NN classifier for %lu test instances and %lu train instances required %llu ms CPU time for OpenMP. Accuracy was %.2f\%\n", k, test->num_instances(), train->num_instances(), (long long unsigned int) time_difference, accuracy);
-    }
+    return 0;
+}
