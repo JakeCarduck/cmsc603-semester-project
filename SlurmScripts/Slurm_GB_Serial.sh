@@ -9,7 +9,7 @@
 
 g++ -std=c++17 ../GaussianBlurSerial.cpp -o ../GaussianBlurSerial -I../TurboJPEG/usr/include ../TurboJPEG/usr/lib/x86_64-linux-gnu/libturbojpeg.a
 
-rm -rf ../OutputImages
+rm -rf ../OutputImages/*
 for dir in "SmallDataset" "MediumDataset" "LargeDataset"; do
     mkdir -p "../OutputImages/${dir}"
 done
