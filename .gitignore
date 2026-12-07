@@ -63,3 +63,5 @@ GaussianBlurSerial
 OutputImages/SmallDataset/*
 OutputImages/MediumDataset/*
 OutputImages/LargeDataset/*
+cv2BlurredImg.jpg
+difference_image.jpg

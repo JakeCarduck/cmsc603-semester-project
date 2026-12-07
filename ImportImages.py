@@ -1,5 +1,5 @@
-# Downloads images into InputImages directory
-# To use: "./.venv/bin/activate" (activates custom Python environment) then "python ImportImages.py" (runs this Python program)
+# Downloads images into InputImages directory.
+# To use: "source ./.venv/bin/activate" (activates custom Python environment) then "python ImportImages.py" (runs this Python program).
 
 import shutil
 from pathlib import Path
@@ -9,7 +9,9 @@ import os
 
 
 # Dataset folder paths and the number of images for each folder (originally 100, 500, 2000)
+# Tiny (10) is for testing image accuracy
 dataset_sizes = {
+    10: "./ImageAccuracy/Input",
     100: "./InputImages/SmallDataset",
     250: "./InputImages/MediumDataset",
     500: "./InputImages/LargeDataset"
