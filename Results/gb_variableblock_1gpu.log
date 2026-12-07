@@ -1,0 +1,166 @@
+===== Running CUDA Gaussian Blur Variable Block Implementation with 1 GPU (Fourth) =====
+== Small Dataset ==
+Using 1 GPUs and 2 total streams
+Block dimension arg:    8
+Threads per block:      64
+Total runtime:            2527.725 ms
+Non-kernel execution:      959.974 ms
+Kernel execution:           20.798 ms
+Using 1 GPUs and 2 total streams
+Block dimension arg:    8
+Threads per block:      64
+Total runtime:            1666.491 ms
+Non-kernel execution:      956.541 ms
+Kernel execution:           20.082 ms
+Using 1 GPUs and 2 total streams
+Block dimension arg:    8
+Threads per block:      64
+Total runtime:            1643.685 ms
+Non-kernel execution:      956.973 ms
+Kernel execution:           20.317 ms
+Using 1 GPUs and 2 total streams
+Block dimension arg:    16
+Threads per block:      256
+Total runtime:            1636.526 ms
+Non-kernel execution:      962.343 ms
+Kernel execution:           15.539 ms
+Using 1 GPUs and 2 total streams
+Block dimension arg:    16
+Threads per block:      256
+Total runtime:            1635.710 ms
+Non-kernel execution:      960.401 ms
+Kernel execution:           15.382 ms
+Using 1 GPUs and 2 total streams
+Block dimension arg:    16
+Threads per block:      256
+Total runtime:            1636.071 ms
+Non-kernel execution:      955.370 ms
+Kernel execution:           17.006 ms
+Using 1 GPUs and 2 total streams
+Block dimension arg:    32
+Threads per block:      1024
+Total runtime:            1633.263 ms
+Non-kernel execution:      955.467 ms
+Kernel execution:           15.926 ms
+Using 1 GPUs and 2 total streams
+Block dimension arg:    32
+Threads per block:      1024
+Total runtime:            1638.959 ms
+Non-kernel execution:      956.170 ms
+Kernel execution:           16.143 ms
+Using 1 GPUs and 2 total streams
+Block dimension arg:    32
+Threads per block:      1024
+Total runtime:            1642.343 ms
+Non-kernel execution:      960.000 ms
+Kernel execution:           16.879 ms
+== Medium Dataset ==
+Using 1 GPUs and 2 total streams
+Block dimension arg:    8
+Threads per block:      64
+Total runtime:            5278.542 ms
+Non-kernel execution:     2437.995 ms
+Kernel execution:           46.456 ms
+Using 1 GPUs and 2 total streams
+Block dimension arg:    8
+Threads per block:      64
+Total runtime:            3387.967 ms
+Non-kernel execution:     2427.145 ms
+Kernel execution:           51.104 ms
+Using 1 GPUs and 2 total streams
+Block dimension arg:    8
+Threads per block:      64
+Total runtime:            3308.415 ms
+Non-kernel execution:     2415.815 ms
+Kernel execution:           49.809 ms
+Using 1 GPUs and 2 total streams
+Block dimension arg:    16
+Threads per block:      256
+Total runtime:            3315.791 ms
+Non-kernel execution:     2419.296 ms
+Kernel execution:           43.469 ms
+Using 1 GPUs and 2 total streams
+Block dimension arg:    16
+Threads per block:      256
+Total runtime:            3321.511 ms
+Non-kernel execution:     2420.062 ms
+Kernel execution:           40.902 ms
+Using 1 GPUs and 2 total streams
+Block dimension arg:    16
+Threads per block:      256
+Total runtime:            3335.504 ms
+Non-kernel execution:     2423.794 ms
+Kernel execution:           39.912 ms
+Using 1 GPUs and 2 total streams
+Block dimension arg:    32
+Threads per block:      1024
+Total runtime:            3409.215 ms
+Non-kernel execution:     2419.852 ms
+Kernel execution:           40.522 ms
+Using 1 GPUs and 2 total streams
+Block dimension arg:    32
+Threads per block:      1024
+Total runtime:            3322.065 ms
+Non-kernel execution:     2428.430 ms
+Kernel execution:           41.337 ms
+Using 1 GPUs and 2 total streams
+Block dimension arg:    32
+Threads per block:      1024
+Total runtime:            3316.983 ms
+Non-kernel execution:     2416.508 ms
+Kernel execution:           42.200 ms
+== Large Dataset ==
+Using 1 GPUs and 2 total streams
+Block dimension arg:    8
+Threads per block:      64
+Total runtime:           10215.617 ms
+Non-kernel execution:     4921.784 ms
+Kernel execution:           90.277 ms
+Using 1 GPUs and 2 total streams
+Block dimension arg:    8
+Threads per block:      64
+Total runtime:            6232.188 ms
+Non-kernel execution:     4899.614 ms
+Kernel execution:           92.670 ms
+Using 1 GPUs and 2 total streams
+Block dimension arg:    8
+Threads per block:      64
+Total runtime:            6107.366 ms
+Non-kernel execution:     4873.029 ms
+Kernel execution:           94.504 ms
+Using 1 GPUs and 2 total streams
+Block dimension arg:    16
+Threads per block:      256
+Total runtime:            6102.640 ms
+Non-kernel execution:     4882.273 ms
+Kernel execution:           79.010 ms
+Using 1 GPUs and 2 total streams
+Block dimension arg:    16
+Threads per block:      256
+Total runtime:            6115.446 ms
+Non-kernel execution:     4893.824 ms
+Kernel execution:           83.244 ms
+Using 1 GPUs and 2 total streams
+Block dimension arg:    16
+Threads per block:      256
+Total runtime:            6120.515 ms
+Non-kernel execution:     4889.781 ms
+Kernel execution:           82.858 ms
+Using 1 GPUs and 2 total streams
+Block dimension arg:    32
+Threads per block:      1024
+Total runtime:            6121.316 ms
+Non-kernel execution:     4894.119 ms
+Kernel execution:           79.680 ms
+Using 1 GPUs and 2 total streams
+Block dimension arg:    32
+Threads per block:      1024
+Total runtime:            6155.511 ms
+Non-kernel execution:     4909.259 ms
+Kernel execution:           82.338 ms
+Using 1 GPUs and 2 total streams
+Block dimension arg:    32
+Threads per block:      1024
+Total runtime:            6235.443 ms
+Non-kernel execution:     4966.336 ms
+Kernel execution:           77.639 ms

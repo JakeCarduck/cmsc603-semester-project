@@ -1,0 +1,166 @@
+===== Running CUDA Gaussian Blur Naive Implementation with 1 GPU (Second) =====
+== Small Dataset ==
+Block dimension arg:    8
+Threads per block:      64
+Total runtime:            2930.179 ms
+Non-kernel execution:     1271.312 ms
+Kernel execution:           80.752 ms
+
+Block dimension arg:    8
+Threads per block:      64
+Total runtime:            1882.389 ms
+Non-kernel execution:     1242.405 ms
+Kernel execution:           21.753 ms
+
+Block dimension arg:    8
+Threads per block:      64
+Total runtime:            1850.305 ms
+Non-kernel execution:     1252.241 ms
+Kernel execution:           21.908 ms
+
+Block dimension arg:    16
+Threads per block:      256
+Total runtime:            1852.164 ms
+Non-kernel execution:     1251.046 ms
+Kernel execution:           13.311 ms
+
+Block dimension arg:    16
+Threads per block:      256
+Total runtime:            1866.296 ms
+Non-kernel execution:     1253.246 ms
+Kernel execution:           15.828 ms
+
+Block dimension arg:    16
+Threads per block:      256
+Total runtime:            1858.158 ms
+Non-kernel execution:     1271.665 ms
+Kernel execution:           15.836 ms
+
+Block dimension arg:    32
+Threads per block:      1024
+Total runtime:            1861.764 ms
+Non-kernel execution:     1258.620 ms
+Kernel execution:           16.287 ms
+
+Block dimension arg:    32
+Threads per block:      1024
+Total runtime:            1873.129 ms
+Non-kernel execution:     1256.729 ms
+Kernel execution:           16.402 ms
+
+Block dimension arg:    32
+Threads per block:      1024
+Total runtime:            1847.342 ms
+Non-kernel execution:     1235.209 ms
+Kernel execution:           16.255 ms
+
+== Medium Dataset ==
+Block dimension arg:    8
+Threads per block:      64
+Total runtime:            6483.622 ms
+Non-kernel execution:     3172.765 ms
+Kernel execution:           47.084 ms
+
+Block dimension arg:    8
+Threads per block:      64
+Total runtime:            4223.974 ms
+Non-kernel execution:     3159.995 ms
+Kernel execution:           47.084 ms
+
+Block dimension arg:    8
+Threads per block:      64
+Total runtime:            4142.529 ms
+Non-kernel execution:     3150.884 ms
+Kernel execution:           47.140 ms
+
+Block dimension arg:    16
+Threads per block:      256
+Total runtime:            4150.834 ms
+Non-kernel execution:     3158.405 ms
+Kernel execution:           32.046 ms
+
+Block dimension arg:    16
+Threads per block:      256
+Total runtime:            4124.637 ms
+Non-kernel execution:     3159.076 ms
+Kernel execution:           32.144 ms
+
+Block dimension arg:    16
+Threads per block:      256
+Total runtime:            4123.872 ms
+Non-kernel execution:     3159.680 ms
+Kernel execution:           32.137 ms
+
+Block dimension arg:    32
+Threads per block:      1024
+Total runtime:            4181.648 ms
+Non-kernel execution:     3208.538 ms
+Kernel execution:           33.190 ms
+
+Block dimension arg:    32
+Threads per block:      1024
+Total runtime:            5896.192 ms
+Non-kernel execution:     3167.178 ms
+Kernel execution:           33.322 ms
+
+Block dimension arg:    32
+Threads per block:      1024
+Total runtime:            4167.482 ms
+Non-kernel execution:     3137.023 ms
+Kernel execution:           33.298 ms
+
+== Large Dataset ==
+Block dimension arg:    8
+Threads per block:      64
+Total runtime:           13048.368 ms
+Non-kernel execution:     6370.733 ms
+Kernel execution:           89.015 ms
+
+Block dimension arg:    8
+Threads per block:      64
+Total runtime:            8098.915 ms
+Non-kernel execution:     6364.304 ms
+Kernel execution:           89.422 ms
+
+Block dimension arg:    8
+Threads per block:      64
+Total runtime:            8048.684 ms
+Non-kernel execution:     6355.785 ms
+Kernel execution:           88.999 ms
+
+Block dimension arg:    16
+Threads per block:      256
+Total runtime:            9302.107 ms
+Non-kernel execution:     6402.071 ms
+Kernel execution:           59.127 ms
+
+Block dimension arg:    16
+Threads per block:      256
+Total runtime:            7938.399 ms
+Non-kernel execution:     6339.500 ms
+Kernel execution:           59.189 ms
+
+Block dimension arg:    16
+Threads per block:      256
+Total runtime:            7980.934 ms
+Non-kernel execution:     6385.037 ms
+Kernel execution:           59.213 ms
+
+Block dimension arg:    32
+Threads per block:      1024
+Total runtime:            8013.795 ms
+Non-kernel execution:     6365.419 ms
+Kernel execution:           61.411 ms
+
+Block dimension arg:    32
+Threads per block:      1024
+Total runtime:            8143.198 ms
+Non-kernel execution:     6357.942 ms
+Kernel execution:           61.391 ms
+
+Block dimension arg:    32
+Threads per block:      1024
+Total runtime:            8057.543 ms
+Non-kernel execution:     6452.687 ms
+Kernel execution:           59.182 ms
+
