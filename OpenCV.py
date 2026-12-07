@@ -16,10 +16,12 @@ if len(sys.argv) < 4:
 # commandline args
 path1 = Path(sys.argv[1])
 path2 = Path(sys.argv[2])
-useCV = bool(sys.argv[3]) # if true, applies CV2's Gaussian blur function to images in folder2
+# useCV: if true, applies CV2's Gaussian blur function to images in folder2
+# .lower used because casting to bool only checks if String is empty
+useCV = sys.argv[3].lower() == "true" 
 useThreshold = True
 if len(sys.argv) == 5:
-    useThreshold = bool(sys.argv[4]) # default true; if true, use threshold in PixelMatch
+    useThreshold = sys.argv[4].lower() == "true" # default true; if true, use threshold in PixelMatch
 
 def compareImages(image1: Path, image2: Path, useCV: bool, useThreshold: bool = True) -> tuple[int, int, float]:
     """ Compares two images
