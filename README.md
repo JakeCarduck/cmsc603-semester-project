@@ -4,6 +4,8 @@
 ## Running the Code
 To run code on Athena, change directory into the SlurmScripts folder and use `sbatch [slurm_script_file_name]` to run the code.
 
+Note that it requires TurboJPEG to work. It should already be one of the directories in the folder submitted, allowing it to be used without needing to be downloaded externally. However, please let our team know if it doesn't work for some reason after being downloaded for submission.
+
 
 
 ## Running Additional Code
